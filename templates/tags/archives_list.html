@@ -1,0 +1,23 @@
+<!-- templates/tags/archives_list.html -->
+<!-- 随笔档案 -->
+<div class="card mb-4">
+  <div class="card-header bg-warning text-dark">
+    <i class="bi bi-archive"></i> 随笔档案
+  </div>
+  <div class="card-body">
+    <ul class="list-unstyled">
+      {% for archive in archives %}
+        <li class="mb-1">
+            <a href="{% url 'user_blog_home' blog.userinfo.username %}?archive_year={{ archive.year }}&archive_month={{ archive.month }}"
+               class="text-decoration-none">
+              {{ archive.year }}年{{ archive.month }}月 ({{ archive.count }})
+            </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+
+
+

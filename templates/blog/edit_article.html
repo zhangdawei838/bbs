@@ -1,0 +1,265 @@
+<!-- templates/blog/edit_article.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>编辑文章 - {{ article.title }}</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="/static/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="/static/css/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- SimpleMDE Markdown 编辑器 CSS -->
+  <link rel="stylesheet" href="/static/simplemde/simplemde.min.css">
+    
+  <style>
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+
+    header {
+      background: #42a5f5;
+      color: #fff;
+      padding: 12px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-links a {
+      color: #fff;
+      margin-left: 1.5rem;
+      text-decoration: none;
+    }
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      padding: 2rem;
+      margin-top: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-top: 0.8rem;
+    }
+
+    .form-control, .form-select {
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      border: 1px solid #ced4da;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #42a5f5;
+      box-shadow: 0 0 0 0.2rem rgba(66, 165, 245, 0.25);
+    }
+
+    .btn-primary {
+      background-color: #42a5f5;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: #1e88e5;
+    }
+
+    .text-danger {
+      font-size: 0.9em;
+      margin-top: 0.25rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: #999;
+      font-size: 0.9em;
+      border-top: 1px solid #eee;
+      margin-top: 20px;
+      background: #fff;
+    }
+    /* 扩展标题输入框宽度 */
+    .form-control[placeholder="标题"] {
+      width: 100%;
+      max-width: 600px; /* 防止过长 */
+    }
+    /* 美化简介文本框 */
+    textarea.form-control {
+      font-family: "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    
+    /* 让标签区域更清晰 */
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 复用顶部导航 -->
+  <header>
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/home/" class="logo">我的博客园</a>
+
+      <div class="nav-links d-none d-md-flex">
+        <a href="/home/">首页</a>
+        <a href="#">分类</a>
+        <a href="#">标签</a>
+        <a href="#">归档</a>
+        <a href="#">关于</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <span class="text-white small">欢迎，{{ user.username }}</span>
+          <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              更多
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if user.is_superuser %}
+                <li><a class="dropdown-item" href="{% url 'backend_admin' %}"><i class="bi bi-shield-lock"></i> 后台管理</a></li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="/blog/{{ user.username }}/"><i class="bi bi-person-circle"></i> 我的主页</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">退出登录</a></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="text-white small">登录</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-sm">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="form-card">
+          <h3 class="mb-4">
+            <i class="bi bi-pencil-square text-primary me-2"></i>
+            编辑文章：{{ article.title }}
+          </h3>
+          <hr>
+
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label class="form-label">标题</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="text-danger">{{ form.title.errors }}</div>{% endif %}
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">简介</label>
+              {{ form.desc }}
+              {% if form.desc.errors %}<div class="text-danger">{{ form.desc.errors }}</div>{% endif %}
+              <div class="form-text">用于列表页展示，建议简洁（100~200字）</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">分类</label>
+              {{ form.category }}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">标签（英文逗号分隔）</label>
+              {{ form.tags }}
+              <div class="form-text">{{ form.tags.help_text }}</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">内容</label>
+              {{ form.content }}
+              {% if form.content.errors %}<div class="text-danger">{{ form.content.errors }}</div>{% endif %}
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-1"></i> 保存文章
+              </button>
+              <a href="/blog/{{ user.username }}/" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> 取消
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <footer>
+    <div class="container">
+      &copy; 2025 我的博客园. 由 zdw 创作.
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="/static/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- SimpleMDE Markdown 编辑器 JS -->
+<script src="/static/simplemde/simplemde.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // 获取 content 字段的 textarea 元素 ID
+    const contentTextarea = document.getElementById("{{ form.content.id_for_label }}");
+    if (contentTextarea) {
+      new SimpleMDE({
+        element: contentTextarea,
+        spellChecker: false, // 关闭拼写检查（中文用户不需要）
+        autosave: { enabled: false },
+        toolbar: [
+          "bold", "italic", "heading", "|",
+          "quote", "unordered-list", "ordered-list", "|",
+          "link", "image", "|",
+          "preview", "side-by-side", "fullscreen", "|",
+          "guide" // 帮助文档
+        ],
+        placeholder: "在这里输入文章内容，支持 Markdown 语法...",
+        renderingConfig: {
+          singleLineBreaks: false,
+          codeSyntaxHighlighting: true,
+        },
+        // 可选：调整样式以匹配你的主题
+        // styleSelectedText: false,
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

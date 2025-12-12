@@ -1,0 +1,38 @@
+<!-- article_detail.html -->
+{% extends 'user_blog.html' %}
+
+{% block main_content %}
+  <!-- 文章详情 -->
+  <div class="post">
+    <h1 class="article-title">{{ article.title }}</h1>
+    <p class="post-meta">
+      发布时间: {{ article.create_time|date:"Y年m月d日 H:i" }}
+      | 评论数: ({{ article.comment_num }})
+      | 点赞数: ({{ article.up_num }})
+      {% if user.is_authenticated and user == author %}
+        | <a href="#">编辑</a>
+      {% endif %}
+    </p>
+
+    <!-- 文章正文 -->
+    <div class="article-content mt-3" style="line-height: 1.8; font-size: 1.1em;">
+      {{ article.content|safe }}
+    </div>
+
+    <!-- 标签显示（可选） -->
+    {% if article.tags.all %}
+      <div class="mt-4">
+        <strong>标签：</strong>
+        {% for tag in article.tags.all %}
+          <span class="badge bg-success">{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 评论区域（可后续扩展） -->
+  <div class="mt-5">
+    <h4>评论（{{ article.comment_num }}）</h4>
+    <p class="text-muted">评论功能开发中...</p>
+  </div>
+{% endblock %}

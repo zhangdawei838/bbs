@@ -1,0 +1,225 @@
+<!-- templates/admin/user_manage.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户管理 - zdw博客园</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="/static/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="/static/css/bootstrap-icons.min.css">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .navbar-brand img {
+      height: 32px;
+      margin-right: 8px;
+    }
+    .table th, .table td {
+      white-space: normal;
+      word-break: break-word;
+    }
+    .pagination-container {
+        margin: 1rem auto;
+        display: flex;
+        justify-content: center;
+    }
+    .pagination li a {
+        border-radius: 8px !important;
+        margin: 0 4px;
+        color: #0d6efd;
+        transition: all 0.2s;
+    }
+    .pagination li.active a,
+    .pagination li a:hover {
+        background-color: #0d6efd !important;
+        color: white !important;
+        border-color: #0d6efd !important;
+    }
+    .pagination li.disabled a {
+        color: #adb5bd;
+        cursor: not-allowed;
+    }
+    .stats-info {
+        text-align: center;
+        margin: 1rem 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== 顶部导航栏（与 base.html 一致） ========== -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+  <div class="container">
+    <!-- Logo -->
+    <a class="navbar-brand" href="/home/">
+      <img src="/static/img/logo.png" alt="Logo">
+      zdw博客园
+    </a>
+
+    <!-- Toggler for mobile -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Nav links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/home/">首页</a>
+        </li>
+        <!-- 可根据需要添加其他公共导航 -->
+      </ul>
+
+      <!-- Right side: auth -->
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="/blog/{{ user.username }}/">我的博客</a></li>
+              <li><a class="dropdown-item" href="/set_password/">修改密码</a></li>
+              {% if user.is_superuser %}
+                <li><a class="dropdown-item text-danger" href="/backend_admin/">后台管理</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/logout/">退出登录</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="/login/">登录</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/register/">注册</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== 用户管理内容 ========== -->
+<div class="container">
+  <div class="card shadow-sm">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-people-fill"></i> 用户管理</h5>
+    </div>
+    <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table table-hover table-responsive-sm">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>用户名</th>
+              <th>邮箱</th>
+              <th>手机号</th>
+              <th>注册时间</th>
+              <th>状态</th>
+              <th>超级用户</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>{{ user.id }}</td>
+              <td><strong>{{ user.username }}</strong></td>
+              <td>
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ user.id }}">
+                  <input type="text" name="email" value="{{ user.email|default:'' }}" class="form-control form-control-sm d-inline-block w-75" placeholder="请输入邮箱">
+                  <button type="submit" name="action" value="update_info" class="btn btn-sm btn-outline-primary ms-1">保存</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ user.id }}">
+                  <input type="text" name="phone" value="{{ user.phone|default:'' }}" class="form-control form-control-sm d-inline-block w-75" placeholder="请输入手机号">
+                  <button type="submit" name="action" value="update_info" class="btn btn-sm btn-outline-primary ms-1">保存</button>
+                </form>
+              </td>
+              <td>{{ user.create_time|date:"Y-m-d H:i" }}</td>
+              <td>
+                {% if user.is_active %}
+                  <span class="badge bg-success">正常</span>
+                {% else %}
+                  <span class="badge bg-secondary">已禁用</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if user.is_superuser %}
+                  <span class="badge bg-danger">是</span>
+                {% else %}
+                  <span class="badge bg-secondary">否</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ user.id }}">
+                  <button type="submit" name="action" value="toggle_active"
+                          class="btn btn-sm {% if user.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                    {% if user.is_active %}禁用{% else %}启用{% endif %}
+                  </button>
+                  <button type="submit" name="action" value="toggle_superuser"
+                          class="btn btn-sm {% if user.is_superuser %}btn-outline-secondary{% else %}btn-outline-danger{% endif %} ms-1">
+                    {% if user.is_superuser %}取消超级管理员{% else %}设为超级管理员{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" class="text-center text-muted">暂无用户</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- 分页器 -->
+            <!-- 分页导航 -->
+            {% if total_page > 1 or page_html %}
+            <nav aria-label="Page navigation" class="pagination-container mt-4">
+                <ul class="pagination justify-content-center">
+                    {{ page_html|safe }}
+                </ul>
+            </nav>
+            {% endif %}
+
+            <!-- 统计信息 -->
+            <p class="stats-info mt-3">
+                共 <strong>{{ total_count }}</strong> 位用户，共 <strong>{{ total_page }}</strong> 页
+            </p>
+
+    
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="/static/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

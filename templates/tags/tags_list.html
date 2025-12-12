@@ -1,0 +1,21 @@
+<!-- tags/tags_list.html -->
+<div class="card mb-4">
+  <div class="card-header bg-success text-white">
+    <i class="bi bi-tags"></i> 我的标签
+  </div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2">
+      {% for tag in tags %}
+        <a href="{% url 'user_blog_home' blog.userinfo.username %}?tag={{ tag.tags__name|urlencode }}"
+           class="btn btn-outline-success btn-sm
+                  {% if current_tag == tag.tags__name %}active fw-bold{% endif %}">
+          {{ tag.tags__name }} ({{ tag.article_count }})
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+
+

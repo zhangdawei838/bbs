@@ -1,0 +1,36 @@
+<!-- comment_item.html -->
+<div class="comment-item mb-3" data-comment-id="{{ comment.id }}" style="border-left: {{ comment.parent_id|default:0|add:1 }}px solid #e9ecef; padding-left: 15px;">
+  <div class="d-flex">
+    <img src="{{ comment.user.avatar.url }}" alt="avatar" width="40" height="40" class="rounded me-2">
+    <div>
+      <strong>{{ comment.user.username }}</strong>
+      <small class="text-muted ms-2">{{ comment.comment_time|date:"Y年m月d日 H:i" }}</small>
+      <div class="mt-1">{{ comment.content|linebreaks }}</div>
+      {% if user.is_authenticated %}
+        <button class="btn btn-sm btn-link p-0" onclick="replyTo({{ comment.id }})">
+          回复
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 回复输入框（动态插入） -->
+  <div id="reply-form-{{ comment.id }}" class="mt-2" style="display:none;">
+    <textarea class="form-control form-control-sm" id="reply-input-{{ comment.id }}" rows="2" placeholder="回复 {{ comment.user.username }}..."></textarea>
+    <button class="btn btn-sm btn-primary mt-1" onclick="postComment({{ article.id }}, {{ comment.id }})">
+      发送
+    </button>
+    <button class="btn btn-sm btn-secondary mt-1 ms-1" onclick="cancelReply({{ comment.id }})">
+      取消
+    </button>
+  </div>
+
+  <!-- 子评论递归渲染 -->
+  {% if comment.comment_set.all %}
+    <div class="mt-2 ms-4">
+      {% for child in comment.comment_set.all %}
+        {% include 'comment_item.html' with comment=child %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

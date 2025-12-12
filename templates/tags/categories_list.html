@@ -1,0 +1,19 @@
+<!-- templates/tags/categories_list.html -->
+<div class="card mb-4">
+  <div class="card-header bg-info text-white">
+    <i class="bi bi-folder"></i> 随笔分类
+  </div>
+  <div class="card-body">
+    <ul class="list-unstyled">
+      {% for category in categories %}
+        <li class="mb-1">
+          <a href="{% url 'user_blog_home' blog.userinfo.username %}?category={{ category.category__name }}"
+             class="text-decoration-none
+                    {% if current_category == category.category__name %}text-primary fw-bold{% endif %}">
+            {{ category.category__name }} ({{ category.article_count }})
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

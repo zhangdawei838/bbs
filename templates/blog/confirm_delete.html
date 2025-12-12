@@ -1,0 +1,32 @@
+<!-- templates/blog/confirm_delete.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>确认删除</title>
+  <link href="/static/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-danger text-white">
+          <h5>确认删除文章？</h5>
+        </div>
+        <div class="card-body">
+          <p>你将永久删除文章：<strong>{{ article.title }}</strong></p>
+          <p class="text-muted">此操作不可恢复！</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">确认删除</button>
+            <a href="/blog/{{ user.username }}/" class="btn btn-secondary">取消</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

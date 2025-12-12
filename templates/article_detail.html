@@ -1,0 +1,162 @@
+<!-- article_detail.html -->
+{% extends 'user_blog.html' %}
+
+{% block main_content %}
+  <!-- 文章详情 -->
+  <div class="post">
+    <h1 class="article-title">{{ article.title }}</h1>
+    <p class="post-meta">
+      发布时间: {{ article.create_time|date:"Y年m月d日 H:i" }}
+      | 评论数: ({{ article.comment_num }})
+      | 点赞数: ({{ article.up_num }})
+      {% if user.is_authenticated and user == author %}
+        | <a href="/blog/{{ user.username }}/edit/{{ article.id }}/" class="text-primary">编辑</a>
+      {% endif %}
+    </p>
+
+    <!-- 文章正文 -->
+    <div class="article-content mt-3" style="line-height: 1.8; font-size: 1.1em;">
+      {{ content_html|safe }}
+    </div>
+
+  <!-- 标签显示（可选） -->
+  {% if article.tags.all %}
+    <div class="mt-4">
+      <strong>标签：</strong>
+      {% for tag in article.tags.all %}
+        <span class="badge bg-success">{{ tag.name }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- 👇 新增：点赞点踩区域 -->
+  <div class="d-flex justify-content-end mt-3">
+    {% if user.is_authenticated %}
+      <button class="btn btn-sm btn-outline-primary me-2" onclick="vote({{ article.id }}, 'up')">
+        👍 赞 (<span id="up-num">{{ article.up_num }}</span>)
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="vote({{ article.id }}, 'down')">
+        👎 踩 (<span id="down-num">{{ article.down_num }}</span>)
+      </button>
+    {% else %}
+      <small class="text-muted">登录后可点赞/点踩</small>
+    {% endif %}
+  </div>
+
+  <!-- 评论区域 -->
+<!-- 评论区域 -->
+<div class="mt-5">
+  <h4>评论（<span id="comment-count">{{ article.comment_num }}</span>）</h4>
+
+  <!-- 评论输入框（根评论） -->
+  {% if user.is_authenticated %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <textarea id="root-comment-input" class="form-control" rows="3" placeholder="写下你的评论..."></textarea>
+        <button class="btn btn-primary mt-2" onclick="postComment({{ article.id }}, null)">
+          发布评论
+        </button>
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted">登录后可发表评论</p>
+  {% endif %}
+
+  <!-- 评论列表容器 -->
+  <div id="comment-list" class="mt-4">
+    {% for comment in comments %}
+      {% include 'comment_item.html' with comment=comment %}
+    {% empty %}
+      <p class="text-muted">暂无评论</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+<!-- 添加 JavaScript -->
+{% block extra_js %}
+<script>
+function vote(articleId, voteType) {
+    fetch("{% url 'article_vote' article_id=0 %}".replace('/0/', '/' + articleId + '/'), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'type=' + voteType
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(data => Promise.reject(data));
+        }
+        return response.json();
+    })
+    .then(data => {
+        document.getElementById('up-num').textContent = data.up_num;
+        document.getElementById('down-num').textContent = data.down_num;
+    })
+    .catch(error => {
+        const msg = error.error || '操作失败，请稍后重试';
+        alert(msg);
+        console.error('Vote error:', error);
+    });
+}
+</script>
+    
+<script>
+// 提交评论（根评论或子评论）
+function postComment(articleId, parentId) {
+    const inputId = parentId ? `#reply-input-${parentId}` : '#root-comment-input';
+    const content = document.querySelector(inputId).value.trim();
+    if (!content) {
+        alert('评论内容不能为空');
+        return;
+    }
+
+    const formData = new URLSearchParams();
+    formData.append('content', content);
+    if (parentId) formData.append('parent_id', parentId);
+
+    fetch("{% url 'post_comment' article_id=0 %}".replace('/0/', '/' + articleId + '/'), {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) return response.json().then(err => Promise.reject(err));
+        return response.json();
+    })
+    .then(data => {
+        // 清空输入框
+        document.querySelector(inputId).value = '';
+        if (parentId) cancelReply(parentId);
+
+        // 更新评论数
+        const countEl = document.getElementById('comment-count');
+        countEl.textContent = parseInt(countEl.textContent) + 1;
+
+        // 动态插入新评论（简化版：刷新页面更简单）
+        location.reload(); // ✅ 简单粗暴：刷新页面（适合初学者）
+        // 如果想无刷新，需解析 data 并插入 DOM（较复杂，可后续优化）
+    })
+    .catch(error => {
+        alert(error.error || '评论失败');
+        console.error('Comment error:', error);
+    });
+}
+
+// 显示回复框
+function replyTo(commentId) {
+    document.getElementById(`reply-form-${commentId}`).style.display = 'block';
+    document.getElementById(`reply-input-${commentId}`).focus();
+}
+
+// 取消回复
+function cancelReply(commentId) {
+    document.getElementById(`reply-form-${commentId}`).style.display = 'none';
+}
+</script>    
+{% endblock %}

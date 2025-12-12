@@ -1,0 +1,322 @@
+<!-- templates/write_article.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>发表新文章</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="/static/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="/static/css/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/fontawesome/css/font-awesome.css">
+  <!-- SimpleMDE Markdown 编辑器 CSS -->
+  <link rel="stylesheet" href="/static/simplemde/simplemde.min.css">
+    
+  <style>
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+
+    header {
+      background: #42a5f5;
+      color: #fff;
+      padding: 12px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-links a {
+      color: #fff;
+      margin-left: 1.5rem;
+      text-decoration: none;
+    }
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      padding: 2rem;
+      margin-top: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-top: 0.8rem;
+    }
+
+    .form-control {
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      border: 1px solid #ced4da;
+    }
+
+    .form-control:focus {
+      border-color: #42a5f5;
+      box-shadow: 0 0 0 0.2rem rgba(66, 165, 245, 0.25);
+    }
+
+    .btn-primary {
+      background-color: #42a5f5;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: #1e88e5;
+    }
+
+    .text-danger {
+      font-size: 0.9em;
+      margin-top: 0.25rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: #999;
+      font-size: 0.9em;
+      border-top: 1px solid #eee;
+      margin-top: 20px;
+      background: #fff;
+    }
+
+    textarea.form-control {
+      font-family: "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 复用顶部导航 -->
+  <header>
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/home/" class="logo">我的博客园</a>
+
+      <div class="nav-links d-none d-md-flex">
+        <a href="/home/">首页</a>
+        <a href="#">分类</a>
+        <a href="#">标签</a>
+        <a href="#">归档</a>
+        <a href="#">关于</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <span class="text-white small">欢迎，{{ user.username }}</span>
+          <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              更多
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if user.is_superuser %}
+                <li><a class="dropdown-item" href="{% url 'backend_admin' %}"><i class="bi bi-shield-lock"></i> 后台管理</a></li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="/blog/{{ user.username }}/"><i class="bi bi-person-circle"></i> 我的主页</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">退出登录</a></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="text-white small">登录</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-sm">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="form-card">
+          <h3 class="mb-4">
+            <i class="bi bi-pencil-square text-primary me-2"></i>
+            发表新文章
+          </h3>
+          <hr>
+
+          <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+              <label class="form-label">{{ form.title.label }}</label>
+              {{ form.title }}
+              {% if form.title.errors %}
+                <div class="text-danger">{{ form.title.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">{{ form.content.label }}</label>
+              {{ form.content }}
+              {% if form.content.errors %}
+                <div class="text-danger">{{ form.content.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">分类</label>
+              {{ form.category_name }}
+              <datalist id="category-options">
+                {% for cat in existing_categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </datalist>
+              <div class="form-text">{{ form.category_name.help_text }}</div>
+              {% if form.category_name.errors %}
+                <div class="text-danger">{{ form.category_name.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">标签（英文逗号分隔）</label>
+              {{ form.tags }}
+              <div class="form-text">{{ form.tags.help_text }}</div>
+            </div>
+          
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-send me-1"></i> 发布文章
+              </button>
+              <a href="/blog/{{ user.username }}/" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> 取消
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <footer>
+    <div class="container">
+      &copy; 2025 我的博客园. 由 zdw 创作.
+    </div>
+  </footer>
+  
+  <!-- Bootstrap JS -->
+  <script src="/static/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SimpleMDE Markdown 编辑器 JS -->
+  <script src="/static/simplemde/simplemde.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const contentTextarea = document.getElementById("{{ form.content.id_for_label }}");
+    if (contentTextarea) {
+      const simplemde = new SimpleMDE({
+        element: contentTextarea,
+        spellChecker: false,
+        autosave: { enabled: false },
+        toolbar: [
+          "bold", "italic", "heading", "|",
+          "quote", "unordered-list", "ordered-list", "|",
+          {
+            name: "image",
+            action: function(editor) {
+              // 创建隐藏的 file input
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = 'image/*';
+              input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const formData = new FormData();
+                formData.append('image', file);
+
+                fetch("{% url 'upload_image' %}", {
+                  method: 'POST',
+                  body: formData,
+                  headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                  }
+                })
+                .then(response => response.json())
+                .then(data => {
+                  if (data.success) {
+                    // 插入 Markdown 图片语法
+                    const cm = editor.codemirror;
+                    const cursor = cm.getCursor();
+                    const markdown = `![图片](${data.url})`;
+                    cm.replaceSelection(markdown);
+                  } else {
+                    alert('上传失败: ' + (data.error || '未知错误'));
+                  }
+                })
+                .catch(err => {
+                  console.error('上传出错:', err);
+                  alert('上传过程中发生错误');
+                });
+              };
+              input.click();
+            },
+            className: "fa fa-picture-o",
+            title: "上传图片"
+          },
+          "|",
+          "preview", "side-by-side", "fullscreen", "|",
+          "guide"
+        ],
+        placeholder: "使用 Markdown 编写文章内容...",
+        renderingConfig: {
+          singleLineBreaks: false,
+          codeSyntaxHighlighting: true,
+        }
+      });
+
+      // 可选：支持粘贴图片自动上传
+      simplemde.codemirror.on("paste", function(cm, e) {
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") !== -1) {
+            e.preventDefault(); // 阻止默认粘贴
+
+            const blob = items[i].getAsFile();
+            const formData = new FormData();
+            formData.append('image', blob);
+
+            fetch("{% url 'upload_image' %}", {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+              }
+            })
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                const markdown = `![图片](${data.url})`;
+                cm.replaceSelection(markdown);
+              } else {
+                alert('粘贴图片上传失败');
+              }
+            });
+            break;
+          }
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!-- templates/tags/top_articles.html -->
+<!-- 阅读排行榜 -->
+<div class="card mb-4">
+  <div class="card-header bg-danger text-white">
+    <i class="bi bi-trophy"></i> 阅读排行榜
+  </div>
+  <div class="card-body">
+    <ol class="list-group list-group-numbered">
+      {% for article in top_articles %}
+        <li class="list-group-item d-flex justify-content-between align-items-start">
+          <div class="ms-2 me-auto">
+            <a href="/blog/{{ blog.userinfo.username }}/p/{{ article.id }}/" class="text-decoration-none">{{ article.title }}</a>
+          </div>
+          <span class="badge bg-primary rounded-pill">{{ article.up_num }}</span>
+        </li>
+      {% empty %}
+        <li class="list-group-item">暂无热门文章</li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+
+

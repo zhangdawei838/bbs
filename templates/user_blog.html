@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ author.username }}的博客 - 我的博客园</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="/static/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="/static/css/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f9f9f9;
+      margin: 0;
+    }
+
+    /* 导航栏 */
+    header {
+      background: #42a5f5;
+      color: #fff;
+      padding: 12px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-links a {
+      color: #fff;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-size: 1em;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* 文章列表通用样式 */
+    .post {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .post:last-child {
+      border-bottom: none;
+    }
+
+    .post-title a {
+      color: #222;
+      text-decoration: none;
+      font-size: 1.5em;
+    }
+
+    .post-title a:hover {
+      color: #4e54c8;
+    }
+
+    .post-meta {
+      color: #999;
+      font-size: 0.9em;
+      margin-bottom: 10px;
+    }
+
+    .post-excerpt {
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .article-title {
+      color: #007BFF;
+      transition: color 0.2s;
+    }
+
+    .article-title:hover {
+      color: #0056b3;
+    }
+
+    /* 底部 */
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: #999;
+      font-size: 0.9em;
+      border-top: 1px solid #eee;
+      margin-top: 40px;
+      background: #fff;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .row > [class*="col-"]] {
+        margin-bottom: 20px;
+      }
+      .carousel {
+        height: 200px;
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+{% load blog_tags %}
+<body>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/home/" class="logo">我的博客园</a>
+
+      <div class="nav-links d-none d-md-flex">
+        <a href="/home/">首页</a>
+        <a href="#">分类</a>
+        <a href="#">标签</a>
+        <a href="#">归档</a>
+        <a href="#">关于</a>
+        {% if user.is_authenticated %}
+          <a href="/blog/{{ user.username }}/write/" class="text-white">发表文章</a>
+        {% endif %}
+      </div>
+
+        <!-- 用户状态 -->
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <span class="text-white small">欢迎，{{ user.username }}</span>
+            <div class="dropdown">
+              <button class="btn btn-outline-light btn-sm dropdown-toggle"
+                      type="button"
+                      data-bs-toggle="dropdown">
+                更多
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <!-- 超级用户才显示后台管理 -->
+                {% if user.is_superuser %}
+                  <li><a class="dropdown-item" href="{% url 'backend_admin' %}"><i class="bi bi-shield-lock"></i> 后台管理</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                {% endif %}
+
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                  <i class="bi bi-key"></i> 修改密码
+                </a></li>
+                <!-- 添加个人信息编辑链接 -->
+                <li>
+                  <a class="dropdown-item" href="/user/{{ user.username }}/edit_profile/">
+                    <i class="bi bi-pencil-square"></i> 修改信息
+                  </a>
+                </li>
+                <li><a class="dropdown-item" href="/blog/{{ user.username }}/"><i class="bi bi-person-circle"></i> 我的主页</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">退出登录</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{% url 'login' %}" class="text-white small">登录</a>
+            <a href="{% url 'register' %}" class="btn btn-outline-light btn-sm">注册</a>
+          {% endif %}
+        </div>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <div class="container mt-4">
+    <div class="row">
+
+      <!-- 左侧边栏：3列 -->
+      <div class="col-md-3">
+
+        <!-- 当前时间 -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <i class="bi bi-calendar"></i> 当前时间
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              <strong>{{ now|date:"Y年m月d日" }}</strong><br>
+              {{ now|date:"l" }}
+            </p>
+          </div>
+        </div>
+
+        <!-- 我的标签 -->
+        <!-- 替换为 -->
+        {% show_tags blog %}
+
+        <!-- 随笔分类 -->
+        {% show_categories blog %}
+
+        <!-- 随笔档案 -->
+        {% show_archives blog %}
+
+        <!-- 阅读排行榜 -->
+        {% show_top_articles blog %}
+      
+      </div> <!-- /.col-md-3 -->
+
+      <!-- 右侧主内容：9列 -->
+    <div class="col-md-9">
+      {% block main_content %}
+        <!-- 轮播图 -->
+        <!-- 轮播图 -->
+        <div id="authorCarousel" class="carousel slide mb-4 rounded-3 shadow-sm" data-bs-ride="carousel">
+          <div class="carousel-indicators">
+            <button type="button" data-bs-target="#authorCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#authorCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#authorCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+          </div>
+        
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img src="/static/img/lunbotu1.jpg" class="d-block w-100" alt="Slide 1" style="height: 300px; object-fit: cover;">
+              <div class="carousel-caption d-none d-md-block">
+                <h5>欢迎来到 {{ author.username }} 的博客</h5>
+                <p></p>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <img src="/static/img/lunbotu2.jpg" class="d-block w-100" alt="Slide 2" style="height: 300px; object-fit: cover;">
+              <div class="carousel-caption d-none d-md-block">
+                <h5>技术分享</h5>
+                <p></p>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <img src="/static/img/lunbotu3.jpg" class="d-block w-100" alt="Slide 3" style="height: 300px; object-fit: cover;">
+              <div class="carousel-caption d-none d-md-block">
+                <h5>持续更新</h5>
+                <p></p>
+              </div>
+            </div>
+          </div>
+        
+          <button class="carousel-control-prev" type="button" data-bs-target="#authorCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#authorCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+    
+        <!-- 文章标题 -->
+        <h3 class="mb-4">
+          <span class="badge bg-primary">{{ author.username }}</span> 的文章
+        </h3>
+    
+        <!-- 文章列表 -->
+        {% for article in article_list %}
+          <div class="post">
+            <h4 class="post-title">
+              <a href="/blog/{{ author.username }}/p/{{ article.id }}/" class="article-title">{{ article.title }}</a>
+            </h4>
+            <p class="post-meta">
+              发布时间: {{ article.create_time|date:"Y年m月d日 H:i" }}
+              | 评论数: ({{ article.comment_num }})
+              | 点赞数: ({{ article.up_num }}) 
+            
+              {% if user.is_authenticated and user.blog == article.blog %}
+                | <a href="/blog/{{ user.username }}/edit/{{ article.id }}/" class="text-primary">编辑</a>
+                | <a href="/blog/{{ user.username }}/delete/{{ article.id }}/" class="text-danger" onclick="return confirm('确定要删除这篇文章吗？')">删除</a>
+              {% endif %}
+            </p>
+            <p class="post-excerpt">{{ article.desc }}</p>
+          </div>
+        {% empty %}
+          <p class="text-muted">该用户暂无文章</p>
+        {% endfor %}
+    
+        <!-- 分页 -->
+        {% if is_paginated %}
+        <nav aria-label="文章分页">
+          <ul class="pagination pagination-sm">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">第 {{ page_obj.number }} 页 / 共 {{ page_obj.paginator.num_pages }} 页</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+      {% endblock %}
+    </div> <!-- /.col-md-9 -->
+
+    </div> <!-- /.row -->
+  </div> <!-- /.container -->
+
+  <!-- 底部 -->
+  <footer>
+    <div class="container">
+      &copy; 2025 我的博客园. 由 zdw 创作.
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle with Popper -->
+  <script src="/static/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- 修改密码模态框 -->
+  <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="changePasswordModalLabel">修改密码</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="changePasswordForm">
+          {% csrf_token %}
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="old_password" class="form-label">当前密码</label>
+              <input type="password" class="form-control" id="old_password" name="old_password" required>
+            </div>
+            <div class="mb-3">
+              <label for="new_password1" class="form-label">新密码</label>
+              <input type="password" class="form-control" id="new_password1" name="new_password1" required>
+            </div>
+            <div class="mb-3">
+              <label for="new_password2" class="form-label">确认新密码</label>
+              <input type="password" class="form-control" id="new_password2" name="new_password2" required>
+            </div>
+            <div id="password-error" class="text-danger small" style="display: none;"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            <button type="submit" class="btn btn-primary">修改密码</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改密码 AJAX 提交 -->
+  <script>
+    document.getElementById('changePasswordForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const errorDiv = document.getElementById('password-error');
+      errorDiv.style.display = 'none';
+
+      fetch('/set_password/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert(data.message || '密码修改成功！');
+          const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+          modal.hide();
+          document.getElementById('changePasswordForm').reset();
+        } else {
+          errorDiv.textContent = data.error || '修改失败，请检查输入';
+          errorDiv.style.display = 'block';
+        }
+      })
+      .catch(err => {
+        errorDiv.textContent = '网络错误，请稍后重试';
+        errorDiv.style.display = 'block';
+      });
+    });
+  </script>
+
+  <!-- 关键：必须有这个 block，并在 body 底部 -->
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
