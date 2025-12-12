@@ -93,7 +93,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'bbs',
         'USER': 'root',
-        'PASSWORD': '21VIAnet@A!DB2026',
+        'PASSWORD': 'KJJgiug7732772',
         'HOST': '172.16.136.195',
         'PORT': '3306',
         'CHARSET': 'utf8mb4',
@@ -167,7 +167,7 @@ ELASTICSEARCH_HOSTS = [
     "https://172.16.136.153:9200",
 ]
 ELASTICSEARCH_USERNAME = "elastic"
-ELASTICSEARCH_PASSWORD = "21vianet@1QAZ"
+ELASTICSEARCH_PASSWORD = "dgfd4regegre"
 ELASTICSEARCH_CA = "static/ssl/es_http_ca.crt"
 
 from datetime import timedelta
@@ -267,6 +267,7 @@ LOGGING = {
 #         },
 #     },
 # }
+
 
 
 
